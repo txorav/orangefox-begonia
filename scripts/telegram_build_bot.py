@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """
 Telegram Build Bot for Begonia Recovery Builds
-Token: REDACTED_TELEGRAM_BOT_TOKEN
-Authorized Chat ID: REDACTED_TELEGRAM_CHAT_ID (REDACTED_HANDLE)
 """
 
 import os
@@ -12,8 +10,8 @@ import json
 import subprocess
 import urllib.request
 
-BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "REDACTED_TELEGRAM_BOT_TOKEN")
-ADMIN_CHAT_ID = int(os.environ.get("TELEGRAM_CHAT_ID", "REDACTED_TELEGRAM_CHAT_ID"))
+BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+ADMIN_CHAT_ID = int(os.environ.get("TELEGRAM_CHAT_ID", "0"))
 GH_BIN = os.environ.get("GH_BIN", "gh" if subprocess.run("which gh", shell=True, stdout=subprocess.PIPE).returncode == 0 else "/tmp/custom-dns/gh-wrap")
 
 REPOS = {
