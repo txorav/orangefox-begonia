@@ -54,8 +54,8 @@ jobs:
       - name: Upload to Gofile, Litterbox & Notify Telegram
         env:
           GOFILE_TOKEN: 'IoC222lPjhLcrkCYcgVLdo7OkQRDW201'
-          TELEGRAM_BOT_TOKEN: 'REDACTED_TELEGRAM_BOT_TOKEN'
-          TELEGRAM_CHAT_ID: 'REDACTED_TELEGRAM_CHAT_ID'
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RECOVERY_FLAVOR: 'OrangeFox'
           RUN_ID: ${{ github.event.inputs.run_id || '39992577944' }}
           RELEASE_TAG: ${{ steps.create_release.outputs.release_tag }}
