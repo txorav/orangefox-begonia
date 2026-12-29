@@ -266,11 +266,20 @@ wmt_driver_ready() {
     [ "$(get_prop vendor.connsys.driver.ready)" = yes ]
 }
 
+# Folders some MediaTek tools look for under /data. They are only ever made in
+# the ramdisk. Once the phone's own /data is mounted it belongs to Android:
+# folders made here have no SELinux label, and Android's wpa_supplicant and
+# hostapd then cannot use them.
+ram_data_dir() {
+    grep -q " /data " /proc/mounts 2>/dev/null && return 1
+    mkdir -p "$@" 2>/dev/null
+}
+
 start_wlan_assistant() {
     [ -x /system/bin/wlan_assistant ] || return 0
     running wlan_assistant && return 0
     log "starting wlan_assistant"
-    mkdir -p /data/vendor/macwifi /data/vendor/nvramwifi 2>/dev/null
+    ram_data_dir /data/vendor/macwifi /data/vendor/nvramwifi
     ( /system/bin/wlan_assistant >>"$LOG" 2>&1 ) &
     echo $! > "$TMP/wlan_assistant.pid"
 }
@@ -480,13 +489,11 @@ start_supp() {
 
     # Match the stock init.connectivity.rc directories.  The custom $CTRL
     # is used below, but some supplicant builds still probe this path.
-    for d in /data/vendor/wifi /data/vendor/wifi/wpa \
-             /data/vendor/wifi/wpa/sockets; do
-        mkdir -p "$d" 2>/dev/null || break
-    done
-    chown -R 1010:1010 /data/vendor/wifi 2>/dev/null
-    chmod 0770 /data/vendor/wifi /data/vendor/wifi/wpa \
-              /data/vendor/wifi/wpa/sockets 2>/dev/null
+    if ram_data_dir /data/vendor/wifi/wpa/sockets; then
+        chown -R 1010:1010 /data/vendor/wifi 2>/dev/null
+        chmod 0770 /data/vendor/wifi /data/vendor/wifi/wpa \
+                  /data/vendor/wifi/wpa/sockets 2>/dev/null
+    fi
 
     if running wpa_supplicant && [ -S "$CTRL/$IFACE" ]; then
         return 0
@@ -703,7 +710,8 @@ start_dhcp() {
         # dhcpcd keeps leases in /data/misc/dhcp; make the directory when
         # /data is not mounted.  If it is mounted but encrypted this fails
         # harmlessly and we fall through to udhcpc.
-        mkdir -p /system/etc/dhcpcd /data/misc/dhcp 2>/dev/null
+        mkdir -p /system/etc/dhcpcd 2>/dev/null
+        ram_data_dir /data/misc/dhcp
         log "requesting DHCP lease on $IFACE (dhcpcd)"
         dhcpcd -q -c /system/etc/foxwifi/dhcpcd-hook "$IFACE" >>"$LOG" 2>&1 \
             || dhcpcd -c /system/etc/foxwifi/dhcpcd-hook "$IFACE" >>"$LOG" 2>&1
