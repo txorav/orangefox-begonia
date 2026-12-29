@@ -9,7 +9,9 @@ OF_DONT_PATCH_ENCRYPTED_DEVICE := 1
 OF_NO_MIUI_PATCH_WARNING := 1
 OF_NO_TREBLE_COMPATIBILITY_CHECK := 1
 OF_UNBIND_SDCARD_F2FS := 1
-OF_PATCH_AVB20 := 1
+# Never patch the installed ROM. OrangeFox's own patcher rewrites the vendor fstab,
+# boot, dtbo and vbmeta flags, after which Android no longer boots on this device.
+FOX_VANILLA_BUILD := 1
 # Let TWRP read the installed ROM's vendor fstab for /data and /metadata.
 # That fstab describes the crypto layout that actually encrypted this ROM's
 # data (FBE v1, FBE v2, metadata encryption, wrapped keys, ...), while the
