@@ -85,7 +85,9 @@ if [ "$1" = "$FDEVICE" ] || [ "$AERA_BUILD_DEVICE" = "$FDEVICE" ] || [ "$FOX_BUI
 	export OF_NO_MIUI_PATCH_WARNING=1
 	export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
 	export OF_UNBIND_SDCARD_F2FS=1
-	export OF_PATCH_AVB20=1
+	# Never patch the installed ROM. OrangeFox's own patcher rewrites the vendor fstab,
+	# boot, dtbo and vbmeta flags, after which Android no longer boots on this device.
+	export FOX_VANILLA_BUILD=1
 	export OF_DEFAULT_KEYMASTER_VERSION="4.0"
 	export TW_FORCE_KEYMASTER_VER=true
 	export OF_FBE_METADATA_MOUNT_IGNORE=1
